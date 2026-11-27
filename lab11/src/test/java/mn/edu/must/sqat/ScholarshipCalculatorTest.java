@@ -20,13 +20,14 @@ class ScholarshipCalculatorTest {
 
     // ---- letterGrade: бүх салааг дайрдаг, гэхдээ юу ч нарийн шалгадаггүй ----
 
+    // B1: assertNotNull -> яг утгын assertEquals
     @Test
-    void letterGrade_returnsSomethingForAllRanges() {
-        assertNotNull(calc.letterGrade(95));
-        assertNotNull(calc.letterGrade(85));
-        assertNotNull(calc.letterGrade(75));
-        assertNotNull(calc.letterGrade(65));
-        assertNotNull(calc.letterGrade(30));
+    void letterGrade_eachRange_returnsExactLetter() {
+        assertEquals("A", calc.letterGrade(95));
+        assertEquals("B", calc.letterGrade(85));
+        assertEquals("C", calc.letterGrade(75));
+        assertEquals("D", calc.letterGrade(65));
+        assertEquals("F", calc.letterGrade(30));
     }
 
     @Test
@@ -37,14 +38,12 @@ class ScholarshipCalculatorTest {
 
     // ---- gpa: давталт, switch-ийн бүх салаа — гэхдээ зөвхөн муж шалгана ----
 
+    // B1: муж шалгах assertTrue -> яг утгын assertEquals
     @Test
-    void gpa_isAlwaysInRange() {
-        double g1 = calc.gpa(new double[]{95, 85});
-        double g2 = calc.gpa(new double[]{75, 65});
-        double g3 = calc.gpa(new double[]{40});
-        assertTrue(g1 >= 0 && g1 <= 4);
-        assertTrue(g2 >= 0 && g2 <= 4);
-        assertTrue(g3 >= 0 && g3 <= 4);
+    void gpa_mixedGrades_returnsExactAverage() {
+        assertEquals(3.5, calc.gpa(new double[]{95, 85}), 1e-9);   // (4 + 3) / 2
+        assertEquals(1.5, calc.gpa(new double[]{75, 65}), 1e-9);   // (2 + 1) / 2
+        assertEquals(0.0, calc.gpa(new double[]{40}), 1e-9);       // F = 0
     }
 
     @Test
@@ -55,18 +54,14 @@ class ScholarshipCalculatorTest {
 
     // ---- scholarship: бүх дүрмийн салаа — гэхдээ зөвхөн муж шалгана ----
 
+    // B1: муж шалгах assertTrue -> яг утгын assertEquals
     @Test
-    void scholarship_isAlwaysValidPercent() {
-        int s1 = calc.scholarship(3.9, 16, false);
-        int s2 = calc.scholarship(3.5, 13, false);
-        int s3 = calc.scholarship(3.1, 5, false);
-        int s4 = calc.scholarship(2.0, 1, false);
-        int s5 = calc.scholarship(4.0, 20, true);
-        assertTrue(s1 >= 0 && s1 <= 100);
-        assertTrue(s2 >= 0 && s2 <= 100);
-        assertTrue(s3 >= 0 && s3 <= 100);
-        assertTrue(s4 >= 0 && s4 <= 100);
-        assertTrue(s5 >= 0 && s5 <= 100);
+    void scholarship_eachRule_returnsExactPercent() {
+        assertEquals(100, calc.scholarship(3.9, 16, false));
+        assertEquals(70, calc.scholarship(3.5, 13, false));
+        assertEquals(50, calc.scholarship(3.1, 5, false));
+        assertEquals(0, calc.scholarship(2.0, 1, false));
+        assertEquals(0, calc.scholarship(4.0, 20, true));
     }
 
     @Test
