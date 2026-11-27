@@ -44,7 +44,7 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage 2>&1 | tee results/pit
 
 ## Хэсэг A — Амьд мутантуудын ангилал (starter, 46 SURVIVED)
 
-Мөрийн дугаар [`ScholarshipCalculator.java`](src/main/java/mn/edu/must/sqat/ScholarshipCalculator.java)-ийнх. "Арга хэмжээ" баганад тухайн мутантыг аль засвар (B1 эсвэл B2) алсныг бичсэн (төлөвлөгөө — B хэсэгт гүйцэтгэнэ).
+Мөрийн дугаар [`ScholarshipCalculator.java`](src/main/java/mn/edu/must/sqat/ScholarshipCalculator.java)-ийнх. "Арга хэмжээ" баганад тухайн мутантыг аль засвар (B1 эсвэл B2) алсныг бичсэн — [`results/pit-B1.txt`](results/pit-B1.txt)-ийн 18 амьд мутант яг "B2" гэж тэмдэглэсэн мөрүүд.
 
 | Мөр | Код | Мутаци (PIT-ийн тайлбар) | Тоо | Ангилал | Үндэслэл | Арга хэмжээ |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -78,4 +78,55 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage 2>&1 | tee results/pit
 | 54 | 〃 | replaced comparison check with false / true; replaced int return with 0 | 3 | Тест дутуу | 3.1 → 0 эсвэл 2.0 → 50 болох ч муж дотор. | B1: `(3.1, 5) = 50`, `(2.0, 1) = 0` |
 | | | | **46** | | | |
 
-**Equivalent мутант олдсонгүй.** 46 мутант бүгд "тест дутуу" ангилалд орсон: мутант бүрийн хувьд ялгах оролт (дээрх "Арга хэмжээ" багана) олдсон. 28 мутант нь assertion сул (`replaced return value`, `replaced … check with false`, арифметик, switch) тул B1-ээр, 18 мутант нь зааг тест дутуу (`changed conditional boundary` болон зааг дээрх `… with true`) тул B2-оор алагдах ёстой. Энэ нь зааврын "boundary мутант → зааг тест дутуу, return value мутант → assertion сул" гэсэн дүрэмтэй таарч байна.
+**Equivalent мутант олдсонгүй.** 46 мутант бүгд "тест дутуу" ангилалд орсон — B2-ийн дараа 63/63 бүгд үхсэн нь энэ ангиллыг баталж байна. Үүнд 28 мутант (assertion сул: `replaced return value`, `replaced … check with false`, арифметик, switch) B1-ээр, 18 мутант (`changed conditional boundary` болон зааг дээрх `… with true`) B2-ээр үхсэн. Энэ нь зааврын "boundary мутант → зааг тест дутуу, return value мутант → assertion сул" гэсэн дүрэмтэй таарч байна.
+
+## Хэсэг B — Тестүүдээ хүчтэй болгох
+
+| Хэмжилт | Тест | Mutation Coverage | Test Strength | Нотолгоо |
+| --- | --- | --- | --- | --- |
+| Эхлэл | 6 тест, сул assertion | **17/63 (27%)** | 27% | [`results/pit-start.txt`](results/pit-start.txt) |
+| B1 — яг утгын assertion | 6 тест (оролт хэвээр) | **45/63 (71%)** | 71% | [`results/pit-B1.txt`](results/pit-B1.txt) |
+| B2 — зааг утгын тест | 36 тест (13 метод, 3 нь параметржүүлсэн) | **63/63 (100%)** | 100% | [`results/pit-B2.txt`](results/pit-B2.txt) |
+
+Line coverage гурван хэмжилтэд бүгд 25/25 (100%) — хамралт огт өөрчлөгдөөгүй байхад mutation score 27% → 71% → 100% болсон.
+
+**B1** — оролтуудыг хэвээр үлдээж зөвхөн assertion-уудыг солисон: `assertNotNull(letterGrade(95))` → `assertEquals("A", …)`, `assertTrue(g1 >= 0 && g1 <= 4)` → `assertEquals(3.5, gpa({95,85}), 1e-9)`, `assertTrue(s1 >= 0 && s1 <= 100)` → `assertEquals(100, scholarship(3.9, 16, false))`. Шинэ тест нэмэлгүйгээр 28 мутант нэмж үхсэн.
+
+**B2** — нэмсэн тестүүд:
+- `letterGrade_boundaries_returnExactLetter` — 100, 90/89.99, 80/79.99, 70/69.99, 60/59.99, 0 (10 мөр);
+- `letterGrade_justOutsideRange_throws` — −0.01, 100.01;
+- `gpa_singleGrade_returnsLetterPoints` — switch-ийн A/B/C/D/F үсэг тус бүр (5 мөр);
+- `gpa_allLetters_returnsExactAverage` — `{95,85,75,65,40}` → 2.0;
+- `scholarship_boundaries_returnExactPercent` — 3.8/15, 3.79/15, 3.8/14, 3.4/12, 3.39/12, 3.4/11, 3.0/0, 2.99/20, 0.0/0, 4.0/0, 4.0/15 (11 мөр);
+- `scholarship_violation_alwaysZero`, `scholarship_justOutsideInputRange_throws` (−0.01, 4.01, credits −1).
+
+Эцсийн [`results/pit-B2.txt`](results/pit-B2.txt):
+
+```
+>> Line Coverage (for mutated classes only): 25/25 (100%)
+>> Generated 63 mutations Killed 63 (100%)
+>> Mutations with no coverage 0. Test strength 100%
+```
+
+![PIT — эцсийн тайлан: Mutation Coverage 63/63](screenshots/pit-final.png)
+
+Зорилт (≥ 85%) биелсэн; equivalent мутант үлдээгүй тул Test Strength мөн 100%.
+
+## Хэсэг C — Гараар нэг мутант
+
+`scholarship()`-ийн 52-р мөрийг `if (gpa >= 3.8 && credits >= 15)` → `if (gpa > 3.8 && credits >= 15)` болгож гараар өөрчлөөд `mvn test 2>&1 | tee results/mvn-test-manual-mutant.txt` ажиллуулсан ([`results/mvn-test-manual-mutant.txt`](results/mvn-test-manual-mutant.txt)):
+
+```
+[ERROR] mn.edu.must.sqat.ScholarshipCalculatorTest.scholarship_boundaries_returnExactPercent(double, int, int)[1] -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <100> but was: <70>
+[ERROR] Tests run: 36, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+
+Унасан тест нь `scholarship_boundaries_returnExactPercent` — `@CsvSource`-ийн эхний мөр `3.8, 15, 100`: яг заагийн оюутан мутант дээр 100 биш 70 авсан. Дараа нь `src/main`-ийг буцааж сэргээсэн; мутацитай код commit-д ороогүй.
+
+**Өөрийн equivalent мутант.** `letterGrade()`-ийн 23-р мөрийг `if (score >= 90) return "A";` → `if (score >= 90 && score <= 100) return "A";` болгосон — 36 тест бүгд ногоон (`Tests run: 36, Failures: 0`). Энэ мөрөнд хүрэхийн өмнө 20-р мөрийн хамгаалалт `score > 100` бүх утгыг exception-оор аль хэдийн хаадаг тул нэмсэн `score <= 100` нөхцөл үргэлж үнэн бөгөөд ямар ч оролтод зан төлөв өөрчлөгддөггүй. Ялгах оролт огт байхгүй учир ямар ч тест энэ мутантыг барьж чадахгүй — энэ нь тест дутуу биш, жинхэнэ equivalent мутант.
+
+## Дүгнэлт
+
+Энэ лабад Line coverage эхнээсээ эцэс хүртэл 100% (25/25) хэвээр байхад mutation score 27% → 71% → 100% болж өссөн нь хамралт ба тестийн чанар хоёр өөр зүйл гэдгийг тоогоор харуулсан. Хамралт зөвхөн аль мөр, аль салаа ажилласныг хэмждэг бөгөөд үр дүнг нь шалгасан эсэхийг огт хардаггүй; mutation score харин кодыг жижиг алдаагаар эвдээд тест үүнийг анзаарч байгаа эсэхийг хэмждэг тул assertion-ы хүчийг шууд үнэлдэг. Сул assertion (`assertNotNull`, муж шалгах `assertTrue`) нь 28 мутантыг амьд үлдээсэн бол зааг утгын тест байхгүй нь 18 boundary мутантыг амьд үлдээсэн — эдгээр хоёр төрлийн цоорхойг хамралт огт харуулаагүй. Equivalent мутант ховор байсан: PIT-ийн 63 мутант бүгд үхэх боломжтой байсан тул "энэ бол equivalent" гэж хурдан дүгнэхээсээ өмнө үнэхээр ялгах оролт байхгүйг батлах ёстойг ойлгосон. 
