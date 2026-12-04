@@ -44,3 +44,30 @@ stateDiagram-v2
 ```
 
 `refill(n)` `[n <= 0]` нь аль ч төлөвт юу ч өөрчлөхгүй, `false` буцаана (хүснэгтэд R0 мөрөөр тэмдэглэсэн).
+
+## B — Шилжилтийн 100% хамралттай тестүүд
+
+Тест бүр `src/test/java/mn/edu/must/sqat/GumballMachineTest.java`-д бий (шилжилт бүрд нэг тест).
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|----------|-------|-------|------------|-------------|
+| S1 | [*] | new GumballMachine(n) | n > 0 | IDLE | `init_positive_toIdle` |
+| S2 | [*] | new GumballMachine(n) | n == 0 | SOLD_OUT | `init_zero_toSoldOut` |
+| T1 | IDLE | insertCoin | — | READY | `idle_insertCoin_toReady` |
+| T2 | IDLE | ejectCoin | — | IDLE (false) | `idle_ejectCoin_ignored` |
+| T3 | IDLE | turnCrank | — | IDLE (false) | `idle_turnCrank_ignored` |
+| T4 | IDLE | refill(n) | n > 0 | IDLE | `idle_refill_staysIdle` |
+| T5 | READY | insertCoin | — | READY (false) | `ready_insertCoin_ignored` |
+| T6 | READY | ejectCoin | — | IDLE | `ready_ejectCoin_toIdle` |
+| T7 | READY | turnCrank | gumballs > 1 | IDLE | `ready_turnCrank_manyLeft_toIdle` |
+| T8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | `ready_turnCrank_lastOne_toSoldOut` |
+| T9 | READY | refill(n) | n > 0 | READY | `ready_refill_staysReady` |
+| T10 | SOLD_OUT | insertCoin | — | SOLD_OUT (false) | `soldOut_insertCoin_ignored` |
+| T11 | SOLD_OUT | ejectCoin | — | SOLD_OUT (false) | `soldOut_ejectCoin_ignored` |
+| T12 | SOLD_OUT | turnCrank | — | SOLD_OUT (false) | `soldOut_turnCrank_ignored` |
+| T13 | SOLD_OUT | refill(n) | n > 0 | IDLE | `soldOut_refill_toIdle` |
+| R0 | дурын | refill(n) | n <= 0 | өөрчлөлтгүй (false) | `refill_nonPositive_ignored` |
+
+Үр дүн (`results/mvn-test-B.txt`): **Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS** (13 шилжилт + эхлэлийн 2 + R0).
+
+**Юу батлав / юу баталж чадахгүй вэ.** Бүх тест ногоон гарсан нь шилжилт бүр нэг удаа, тухайн бэлтгэлээс эхэлж ажиллахад зөв төлөв рүү очиж, зөв утга буцааж, үлдэгдэл ба `dispensed`-ийг зөв өөрчилж байгааг л батална. Гэхдээ тест бүр зөвхөн төлөв/буцаах утга/тоолуурыг шалгаж, `hasCoin` талбарыг (I3) огт шалгаагүй, мөн шилжилт бүрийг ганц урьдчилан сонгосон богино бэлтгэл дээр л туршсан. Тиймээс «шилжилтийн 100% хамралт» нь инвариантууд ямар ч дарааллын дараа хадгалагдана гэдгийг баталж чадахгүй — далд талбарт үлдсэн алдаа ногоон тестийн цаана нуугдаж болно.
