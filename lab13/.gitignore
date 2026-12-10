@@ -1,0 +1,12 @@
+venv/
+.hypothesis/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+mutants/
+*.docx
+.DS_Store
+pynguin-report/
+_stages/
+setup.cfg
