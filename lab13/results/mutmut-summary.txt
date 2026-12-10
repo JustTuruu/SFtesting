@@ -1,0 +1,5 @@
+# mutmut 3.10.0, calc.py, 107 мутант. 🎉 killed, 🙁 survived. ./run_mutmut.sh <багц>
+tests_pynguin: 107/107  🎉 57 🫥 0  ⏰ 0  🤔 0  🙁 50  🔇 0  🧙 0
+tests_hypothesis: 107/107  🎉 46 🫥 0  ⏰ 0  🤔 0  🙁 61  🔇 0  🧙 0
+tests_ai1: 107/107  🎉 82 🫥 0  ⏰ 0  🤔 0  🙁 25  🔇 0  🧙 0
+tests_ai2: 107/107  🎉 82 🫥 0  ⏰ 0  🤔 0  🙁 25  🔇 0  🧙 0

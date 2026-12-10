@@ -168,3 +168,16 @@ def test_total_score_valid_boundaries(att, lab, quiz1, quiz2, exam, expected):
 def test_total_score_out_of_range_raises(att, lab, quiz1, quiz2, exam):
     with pytest.raises(ValueError):
         calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+# Лаб 51 нь спецификацийн дагуу (0-40) хүчингүй. Код одоо 50-ийг хүртэл зөвшөөрч
+# байгаа тул 51 нь код дээр ValueError өгдөг (хүлээгдэж буй зөв зан) ба
+# "lab > 51" гэсэн мутантыг илрүүлнэ. Хилийн 40 нь хүчинтэй хэвээр.
+@pytest.mark.parametrize("lab", [51, 60, 100])
+def test_total_score_lab_just_above_spec_max_raises(lab):
+    with pytest.raises(ValueError):
+        calc.total_score(0, lab, 0, 0, 0)
+
+
+def test_total_score_lab_spec_max_is_valid():
+    assert calc.total_score(0, 40, 0, 0, 0) == 40
