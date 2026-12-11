@@ -152,7 +152,7 @@ results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
 
 |            | AI 1                                                      | AI 2                                                     |
 | ---------- | --------------------------------------------------------- | -------------------------------------------------------- |
-| Туслах     | Claude Sonnet 5.5 (Anthropic)                             | ChatGPT (OpenAI)                                         |
+| Туслах     | Claude Sonnet 5.5 (Anthropic)                             | ChatGPT (OpenAI), үнэгүй түвшний анхдагч загвар          |
 | Огноо      | 2026-12-10                                                | 2026-12-11                                               |
 | Prompt     | [`prompts/ai1.md`](prompts/ai1.md) — жишээ prompt + «хүлээгдэх утгыг спецификациас ав» | [`prompts/ai2.md`](prompts/ai2.md) — жишээ prompt + бүтэн файлыг дахин хүссэн (1b) |
 | Өгсөн зүйл | зөвхөн `calc.py`                                          | `calc.py`-ийн бүтэн код prompt дотор                     |
