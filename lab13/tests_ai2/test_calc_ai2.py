@@ -269,3 +269,104 @@ def test_total_score_maximum_is_100():
 
 def test_total_score_minimum_is_zero():
     assert calc.total_score(0, 0, 0, 0, 0) == 0
+
+
+# ==========================================
+# Давталт 1 (Prompt 2) — ChatGPT-ийн нэмсэн тестүүд
+# ==========================================
+
+# ==========================================
+# 1. total_score - lab upper boundary mutants
+# ==========================================
+
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam",
+    [
+        (5, 50, 5, 5, 15),
+        (0, 50, 0, 0, 0),
+        (10, 50, 10, 10, 30),
+    ],
+)
+@LAB_BUG  # [засвар — оюутан] спец: лаб 0-40 -> 50 хүчингүй; код 50-ийг зөвшөөрдөг
+def test_total_score_lab_50_is_rejected(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+# ==========================================
+# 2. ValueError - exact error messages
+# ==========================================
+
+@pytest.mark.parametrize(
+    "score, expected_message",
+    [
+        (-1, "Оноо 0-100 хооронд байх ёстой: -1"),
+        (101, "Оноо 0-100 хооронд байх ёстой: 101"),
+    ],
+)
+def test_letter_grade_error_message(score, expected_message):
+    with pytest.raises(ValueError) as exc_info:
+        calc.letter_grade(score)
+
+    assert str(exc_info.value) == expected_message
+
+
+def test_gpa_empty_error_message():
+    with pytest.raises(ValueError) as exc_info:
+        calc.gpa([])
+
+    assert str(exc_info.value) == "Дүнгүй голч бодох боломжгүй"
+
+
+@pytest.mark.parametrize(
+    "scores, expected_message",
+    [
+        ([-1], "Оноо 0-100 хооронд байх ёстой: -1"),
+        ([101], "Оноо 0-100 хооронд байх ёстой: 101"),
+    ],
+)
+def test_gpa_invalid_score_error_message(scores, expected_message):
+    with pytest.raises(ValueError) as exc_info:
+        calc.gpa(scores)
+
+    assert str(exc_info.value) == expected_message
+
+
+@pytest.mark.parametrize(
+    "gpa_val, credits, expected_message",
+    [
+        (-1, 12, "Буруу оролт"),
+        (4.01, 12, "Буруу оролт"),
+        (3.5, -1, "Буруу оролт"),
+    ],
+)
+def test_scholarship_error_message(
+    gpa_val, credits, expected_message
+):
+    with pytest.raises(ValueError) as exc_info:
+        calc.scholarship(gpa_val, credits, False)
+
+    assert str(exc_info.value) == expected_message
+
+
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam, expected_message",
+    [
+        (-1, 20, 5, 5, 15, "Ирц 0-10 хооронд"),
+        (11, 20, 5, 5, 15, "Ирц 0-10 хооронд"),
+        (5, -1, 5, 5, 15, "Лаб 0-40 хооронд"),
+        (5, 20, -1, 5, 15, "Сорил 0-10 хооронд"),
+        (5, 20, 11, 5, 15, "Сорил 0-10 хооронд"),
+        (5, 20, 5, -1, 15, "Сорил 0-10 хооронд"),
+        (5, 20, 5, 11, 15, "Сорил 0-10 хооронд"),
+        (5, 20, 5, 5, -1, "Шалгалт 0-30 хооронд"),
+        (5, 20, 5, 5, 31, "Шалгалт 0-30 хооронд"),
+    ],
+)
+def test_total_score_error_messages(
+    att, lab, quiz1, quiz2, exam, expected_message
+):
+    with pytest.raises(ValueError) as exc_info:
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+    assert str(exc_info.value) == expected_message

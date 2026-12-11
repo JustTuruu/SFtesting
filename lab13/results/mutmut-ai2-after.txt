@@ -1,0 +1,4 @@
+⠙ 107/107  🎉 106 🫥 0  ⏰ 0  🤔 0  🙁 1  🔇 0  🧙 0
+140.11 mutations/second
+--- mutmut results (амьд үлдсэн) ---
+    calc.x_total_score__mutmut_14: survived

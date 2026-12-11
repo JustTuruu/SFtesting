@@ -35,3 +35,34 @@ pytest.mark.parametrize ашигла. Хүлээгдэх утгыг кодоос
 ```
 
 Эхний ажиллуулалт: [`results/ai2-first-run.txt`](../results/ai2-first-run.txt) — 111 тест, **1 failed, 110 passed**.
+
+## Prompt 2 — хэмжүүрээр давталт (давталт 1)
+
+Хамралт аль хэдийн Line 100% / Branch 100% ([`results/cov-ai2-before.json`](../results/cov-ai2-before.json)) тул mutmut-ын амьд мутантуудыг ([`results/mutmut-ai2-before.txt`](../results/mutmut-ai2-before.txt), 80/107) ижил чатад өгсөн:
+
+```
+Энэ багц calc.py дээр Line 100% / Branch 100% хамралттай (pytest-cov-ийн Missing багана хоосон) ч mutmut-ын доорх мутантууд амьд үлдсэн (107-аас 27 нь):
+
+1) Логикийн мутантууд:
+-    if lab < 0 or lab > 50:
++    if lab < 0 or lab >= 50:
+
+-    if lab < 0 or lab > 50:
++    if lab < 0 or lab > 51:
+
+2) Алдааны мессежийн текстийн мутантууд (25 ширхэг, бүх функцэд ижил хэв маягтай), жишээ нь:
+-        raise ValueError("Ирц 0-10 хооронд")
++        raise ValueError(None)
+-        raise ValueError("Ирц 0-10 хооронд")
++        raise ValueError("XXИрц 0-10 хоорондXX")
+-        raise ValueError("Ирц 0-10 хооронд")
++        raise ValueError("ирц 0-10 хооронд")
+-        raise ValueError("Ирц 0-10 хооронд")
++        raise ValueError("ИРЦ 0-10 ХООРОНД")
+
+Анхаар: total_score(5, 40.01, 5, 5, 15) тест нь кодын алдаанаас (лаб 0-40 биш 0-50 гэж шалгадаг) болж унадаг тул xfail(strict=True) болгосон. calc.py-г засахгүй.
+
+Спецификацийн дагуу эдгээр мутантыг алах НЭМЭЛТ тестүүдийг бич (зөвхөн шинэ тестүүд, нэг кодын блокт). Мутант спецификацийн хувьд ялгагдахгүй (equivalent) бол яагаад гэдгийг товч тайлбарла, түүнд тест бичих хэрэггүй.
+```
+
+Үр дүн: 19 шинэ тест — `test_total_score_lab_50_is_rejected` (лаб 50) ба алдааны мессежийг яг текстээр шалгах 5 тест. Equivalent мутантын тайлбар өгөөгүй. Эхний ажиллуулалт [`results/ai2-iter1-first-run.txt`](../results/ai2-iter1-first-run.txt): 3 failed (лаб 50 — кодын алдаа → xfail), давталтын дараа mutmut 106/107 ([`results/mutmut-ai2-after.txt`](../results/mutmut-ai2-after.txt)).
