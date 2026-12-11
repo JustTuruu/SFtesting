@@ -1,12 +1,13 @@
 venv/
-.hypothesis/
+.venv/
 __pycache__/
 .pytest_cache/
+.hypothesis/
 .coverage
-htmlcov/
 mutants/
 *.docx
+starter.zip
 .DS_Store
+.idea/
+.vscode/
 pynguin-report/
-_stages/
-setup.cfg
