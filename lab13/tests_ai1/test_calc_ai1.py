@@ -164,3 +164,13 @@ def test_total_score_out_of_range_raises(args):
 )
 def test_total_score_always_within_0_100(args):
     assert 0 <= calc.total_score(*args) <= 100
+
+
+# ---------- mutation-driven additions ----------
+
+@pytest.mark.parametrize("lab", [51, 51.5, 60, 100])
+def test_total_score_lab_far_above_max_raises(lab):
+    # Spec: lab is 0-40. Values this far above must be rejected
+    # (kills the `lab > 51` mutant; passes on the current code too).
+    with pytest.raises(ValueError):
+        calc.total_score(0, lab, 0, 0, 0)

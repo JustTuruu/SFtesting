@@ -186,3 +186,32 @@ results/cov-ai2-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%   (68 pa
 ```
 
 ([`results/pytest-ai1-before.txt`](results/pytest-ai1-before.txt), [`results/pytest-ai2-before.txt`](results/pytest-ai2-before.txt))
+
+### Хэмжүүрээр давталт (давталт 1)
+
+Хоёр багц эхний оролдлогоороо Line 100% / Branch 100% — `term-missing`-ийн **Missing багана хоосон**, AI-д хэлэх дутуу мөр байхгүй. Иймээс илүү хатуу хэмжүүр болох **mutmut**-ын амьд мутантуудыг AI тус бүрд өгч нэмэлт тест бичүүлсэн ([`prompts/ai1.md`](prompts/ai1.md), [`prompts/ai2.md`](prompts/ai2.md) — Prompt 2). Давталтын өмнөх амьд мутантууд: [`results/mutmut-ai1-before.txt`](results/mutmut-ai1-before.txt), [`results/mutmut-ai2-before.txt`](results/mutmut-ai2-before.txt) — хоёулаа **81 killed, 26 survived / 107**. Амьд үлдсэн 26-аас 25 нь алдааны мессежийн текстийг өөрчилсөн мутант (`ValueError("Лаб 0-40 хооронд")` → `ValueError(None)`, `"XX...XX"`, том/жижиг үсэг), ганц нь бодит логикийн мутант:
+
+```diff
+-    if lab < 0 or lab > 50:
++    if lab < 0 or lab > 51:        # calc.x_total_score__mutmut_14
+```
+
+Энэ мутант амьд үлдсэн нь сонирхолтой: хоёр AI лаб 41, 50-ийн тест бичсэн ч тэдгээр нь **xfail** (кодын алдаанаас болж аль хэдийн унадаг) тул мутант тэдгээрийг «улам унагасан» ч xfail хэвээр — лаб 51-ийг шалгах ногоон тест байгаагүй.
+
+|      | Хамралт өмнө → дараа (covpct)            | mutmut killed өмнө → дараа | AI-гийн нэмсэн тест                                                                                                  |
+| ---- | ---------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| AI 1 | Line 100 / Branch 100 → 100 / 100        | 81 → **82** / 107          | `test_total_score_lab_far_above_max_raises` (лаб 51, 51.5, 60, 100)                                                  |
+| AI 2 | Line 100 / Branch 100 → 100 / 100        | 81 → **82** / 107          | `test_total_score_lab_just_above_spec_max_raises` (лаб 51, 60, 100), `test_total_score_lab_spec_max_is_valid` (лаб 40) |
+
+```
+results/cov-ai1-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+results/cov-ai1-after.json:  Line 39/39 = 100.0%  Branch 30/30 = 100.0%   (91 passed, 3 xfailed)
+results/cov-ai2-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+results/cov-ai2-after.json:  Line 39/39 = 100.0%  Branch 30/30 = 100.0%   (72 passed, 2 xfailed)
+```
+
+Хоёр AI хоёулаа `lab > 51` мутантыг алсан ([`results/mutmut-ai1-after.txt`](results/mutmut-ai1-after.txt), [`results/mutmut-ai2-after.txt`](results/mutmut-ai2-after.txt): 82 killed, 25 survived), харин мессежийн текстийн 25 мутантыг «спецификаци зөвхөн `ValueError` гэж заадаг, мессежийн текстийг шалгах нь хэрэгжүүлэлтэд уях эмзэг тест» гэж үндэслэн зориуд алаагүй — спецификацийн хувьд эдгээр нь equivalent мутант тул зөв шийдвэр. Хамралтын тоо өөрчлөгдөөгүй ч mutation score өссөн нь хамралт 100%-д хүрсний дараа хамралт цаашид чиглүүлэх хэмжүүр болж чадахгүйг харуулна.
+
+### AI нуугдсан алдааг олсон уу? — Тийм, хоёулаа (спецификацитай үед)
+
+Хоёр AI хоёулаа тайландаа «docstring-д лаб 0-40 гэсэн боловч код `lab > 50` гэж шалгадаг» гэж тест бичихээсээ өмнө хэлж, лаб 41, 50 (AI 1 мөн 40.01) тест бичсэн. Энэ нь зөвхөн спецификаци өгсөн үед л боломжтой: алдаа бол **хүлээлт ба зан төлөвийн зөрүү** — AI кодыг уншаад «яг юу хийж байна» гэдгийг мэдэж болох ч «юу хийх ёстой» гэдгийг зөвхөн спецификациас мэднэ.
