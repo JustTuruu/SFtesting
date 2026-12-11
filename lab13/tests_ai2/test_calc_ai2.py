@@ -1,150 +1,201 @@
-"""pytest тестүүд calc модулийн docstring дахь спецификацийн дагуу.
-
-Хамрагдсан зүйлс: хилийн утгууд, алдааны замууд (ValueError), parametrize.
-"""
-
 import pytest
-
 import calc
 
-# [засвар — оюутан] Эдгээр мөр нь AI-ийн алдаа БИШ: calc.total_score лабыг 0-40 биш 0-50 гэж шалгадаг
+# [засвар — оюутан] Энэ мөр нь AI-ийн алдаа БИШ: calc.total_score лабыг 0-40 биш 0-50 гэж шалгадаг
 # нуугдсан алдааг барьж улаан болсон. calc.py-г засахгүй тул strict xfail болгов.
 LAB_BUG = pytest.mark.xfail(strict=True, reason="нуугдсан алдаа: лаб > 40 үед ValueError өгдөггүй")
 
 
-# ---------------------------------------------------------------------------
-# letter_grade
-# ---------------------------------------------------------------------------
+# ==========================================
+# 1. letter_grade(score)
+# ==========================================
 
 @pytest.mark.parametrize(
     "score, expected",
     [
+        (0, "F"),
+        (0.01, "F"),
+        (59.99, "F"),
+        (60, "D"),
+        (69.99, "D"),
+        (70, "C"),
+        (79.99, "C"),
+        (80, "B"),
+        (89.99, "B"),
+        (90, "A"),
+        (99.99, "A"),
         (100, "A"),
-        (100.0, "A"),
-        (95, "A"),
-        (90, "A"),        # A-ийн доод хил
-        (89.99, "B"),     # B-ийн дээд хил
-        (89.9999, "B"),
-        (80, "B"),        # B-ийн доод хил
-        (79.99, "C"),     # C-ийн дээд хил
-        (70, "C"),        # C-ийн доод хил
-        (69.99, "D"),     # D-ийн дээд хил
-        (60, "D"),        # D-ийн доод хил
-        (59.99, "F"),     # F-ийн дээд хил
-        (0, "F"),         # F-ийн доод хил
-        (0.0, "F"),
     ],
 )
-def test_letter_grade_boundaries(score, expected):
+def test_letter_grade_valid_boundaries(score, expected):
     assert calc.letter_grade(score) == expected
 
 
-@pytest.mark.parametrize("score", [-0.01, -1, -100, 100.01, 101, 1000])
-def test_letter_grade_out_of_range_raises(score):
+@pytest.mark.parametrize(
+    "score",
+    [-1, -0.01, 100.01, 101],
+)
+def test_letter_grade_invalid_score(score):
     with pytest.raises(ValueError):
         calc.letter_grade(score)
 
 
-# ---------------------------------------------------------------------------
-# gpa
-# ---------------------------------------------------------------------------
+# ==========================================
+# 2. gpa(scores)
+# ==========================================
 
 @pytest.mark.parametrize(
     "scores, expected",
     [
         ([95], 4.0),
-        ([59.99], 0.0),
-        ([90, 80, 70, 60], (4 + 3 + 2 + 1) / 4),   # 2.5
-        ([95, 95], 4.0),
-        ([95, 59], 2.0),                           # (4 + 0) / 2
-        ([89.99, 79.99, 69.99, 59.99], (3 + 2 + 1 + 0) / 4),
+        ([85], 3.0),
+        ([75], 2.0),
+        ([65], 1.0),
+        ([50], 0.0),
+        ([95, 85], 3.5),
+        ([95, 85, 75, 65, 50], 2.0),
+        ([90, 80, 70, 60, 0], 2.0),
+        ([100, 100, 100], 4.0),
+        ([0, 0, 0], 0.0),
+        ([90, 90, 80, 80], 3.5),
+        ([100, 90, 80, 70, 60], 2.8),
     ],
 )
-def test_gpa_average_of_points(scores, expected):
+def test_gpa_valid_calculations(scores, expected):
     assert calc.gpa(scores) == pytest.approx(expected)
 
 
-def test_gpa_empty_list_raises():
+def test_gpa_empty_list():
     with pytest.raises(ValueError):
         calc.gpa([])
 
 
-@pytest.mark.parametrize("bad_scores", [[101], [50, -1], [100, 100.5]])
-def test_gpa_propagates_out_of_range_score(bad_scores):
-    with pytest.raises(ValueError):
-        calc.gpa(bad_scores)
-
-
-# ---------------------------------------------------------------------------
-# scholarship
-# ---------------------------------------------------------------------------
-
 @pytest.mark.parametrize(
-    "gpa_val, credits, expected",
+    "scores",
     [
-        # 100% тэтгэлэг: gpa>=3.8 ба credits>=15
-        (3.8, 15, 100),
-        (4.0, 30, 100),
-        # 70%: gpa>=3.4 ба credits>=12 (100-гийн шаардлага хангаагүй)
-        (3.4, 12, 70),
-        (3.8, 14, 70),    # credits 15-аас бага -> 70
-        (3.79, 15, 70),   # gpa 3.8-аас бага -> 70
-        (3.4, 11, 50),    # credits 12-оос бага -> 50
-        # 50%: gpa>=3.0
-        (3.0, 0, 50),
-        (3.39, 30, 50),   # gpa 3.4-өөс бага -> 50
-        # 0: бусад
-        (2.99, 30, 0),
-        (0, 0, 0),
-        (4.0, 0, 50),     # gpa дээд байсан ч credits 0 бол 50 (3.0 шалгалтад орно)
+        [-1],
+        [101],
+        [90, -1],
+        [80, 101],
+        [-0.01, 90],
+        [100.01, 80],
     ],
 )
-def test_scholarship_tiers(gpa_val, credits, expected):
-    assert calc.scholarship(gpa_val, credits, False) == expected
+def test_gpa_invalid_scores(scores):
+    with pytest.raises(ValueError):
+        calc.gpa(scores)
+
+
+# ==========================================
+# 3. scholarship(gpa_val, credits, has_violation)
+# ==========================================
+
+@pytest.mark.parametrize(
+    "gpa_val, credits, has_violation, expected",
+    [
+        (0, 0, False, 0),
+        (2.99, 20, False, 0),
+        (3.0, 0, False, 50),
+        (3.0, 11, False, 50),
+        (3.0, 12, False, 50),
+        (3.39, 12, False, 50),
+        (3.4, 0, False, 50),
+        (3.4, 11, False, 50),
+        (3.4, 12, False, 70),
+        (3.4, 15, False, 70),
+        (3.79, 15, False, 70),
+        (3.8, 0, False, 50),
+        (3.8, 11, False, 50),
+        (3.8, 12, False, 70),
+        (3.8, 14, False, 70),
+        (3.8, 15, False, 100),
+        (3.9, 20, False, 100),
+        (4.0, 15, False, 100),
+        (4.0, 20, False, 100),
+    ],
+)
+def test_scholarship_all_branches(
+    gpa_val, credits, has_violation, expected
+):
+    assert calc.scholarship(
+        gpa_val, credits, has_violation
+    ) == expected
 
 
 @pytest.mark.parametrize(
     "gpa_val, credits",
-    [(4.0, 30), (3.8, 15), (3.0, 12), (3.5, 0)],
+    [
+        (3.0, 12),
+        (3.4, 12),
+        (3.8, 15),
+        (4.0, 20),
+        (2.5, 10),
+    ],
 )
-def test_scholarship_violation_always_zero(gpa_val, credits):
+def test_scholarship_violation_returns_zero(gpa_val, credits):
     assert calc.scholarship(gpa_val, credits, True) == 0
 
 
 @pytest.mark.parametrize(
     "gpa_val, credits",
-    [(-0.01, 10), (4.01, 10), (5, 10), (3.5, -1), (3.5, -0.5)],
+    [
+        (-1, 12),
+        (-0.01, 15),
+        (4.01, 15),
+        (5, 20),
+        (3.5, -1),
+        (3.0, -0.01),
+        (0, -10),
+    ],
 )
-def test_scholarship_invalid_input_raises(gpa_val, credits):
+def test_scholarship_invalid_inputs(gpa_val, credits):
     with pytest.raises(ValueError):
         calc.scholarship(gpa_val, credits, False)
 
 
-def test_scholarship_gpa_exact_bounds_are_valid():
-    # gpa 0 ба 4 нь хүчинтэй хилийн утга
-    assert calc.scholarship(0, 0, False) == 0
-    assert calc.scholarship(4, 0, False) == 50
+@pytest.mark.parametrize(
+    "gpa_val, credits, expected",
+    [
+        (0, 0, 0),
+        (4, 0, 100 if False else 50),
+        (4, 15, 100),
+        (3, 12, 50),
+        (3.4, 11, 50),
+        (3.4, 12, 70),
+        (3.8, 14, 70),
+        (3.8, 15, 100),
+    ],
+)
+def test_scholarship_boundary_values(gpa_val, credits, expected):
+    assert calc.scholarship(
+        gpa_val, credits, False
+    ) == expected
 
 
-# ---------------------------------------------------------------------------
-# total_score
-# ---------------------------------------------------------------------------
+# ==========================================
+# 4. total_score(att, lab, quiz1, quiz2, exam)
+# ==========================================
 
 @pytest.mark.parametrize(
     "att, lab, quiz1, quiz2, exam, expected",
     [
-        (0, 0, 0, 0, 0, 0),              # доод хил
-        (10, 40, 10, 10, 30, 100),       # дээд хил (спец: 10+40+10+10+30)
-        (5, 20, 5, 5, 15, 50),
+        (0, 0, 0, 0, 0, 0),
+        (10, 40, 10, 10, 30, 100),
         (10, 0, 0, 0, 0, 10),
         (0, 40, 0, 0, 0, 40),
         (0, 0, 10, 0, 0, 10),
         (0, 0, 0, 10, 0, 10),
         (0, 0, 0, 0, 30, 30),
+        (5, 20, 5, 5, 15, 50),
+        (10, 40, 10, 10, 29, 99),
+        (10, 40, 10, 0, 30, 90),
     ],
 )
-def test_total_score_valid_boundaries(att, lab, quiz1, quiz2, exam, expected):
+def test_total_score_valid_boundaries(
+    att, lab, quiz1, quiz2, exam, expected
+):
     result = calc.total_score(att, lab, quiz1, quiz2, exam)
+
     assert result == expected
     assert 0 <= result <= 100
 
@@ -152,32 +203,69 @@ def test_total_score_valid_boundaries(att, lab, quiz1, quiz2, exam, expected):
 @pytest.mark.parametrize(
     "att, lab, quiz1, quiz2, exam",
     [
-        (-1, 0, 0, 0, 0),
-        (11, 0, 0, 0, 0),
-        (0, -1, 0, 0, 0),
-        pytest.param(0, 41, 0, 0, 0, marks=LAB_BUG),    # спец: лаб 0-40
-        pytest.param(0, 50, 0, 0, 0, marks=LAB_BUG),
-        (0, 0, -1, 0, 0),
-        (0, 0, 11, 0, 0),
-        (0, 0, 0, -1, 0),    # quiz2 тусдаа шалгах
-        (0, 0, 0, 11, 0),
-        (0, 0, 0, 0, -1),
-        (0, 0, 0, 0, 31),
+        (-1, 20, 5, 5, 15),
+        (11, 20, 5, 5, 15),
+        (5, -1, 5, 5, 15),
+        pytest.param(5, 40.01, 5, 5, 15, marks=LAB_BUG),
+        (5, 20, -1, 5, 15),
+        (5, 20, 11, 5, 15),
+        (5, 20, 5, -1, 15),
+        (5, 20, 5, 11, 15),
+        (5, 20, 5, 5, -1),
+        (5, 20, 5, 5, 31),
     ],
 )
-def test_total_score_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+def test_total_score_invalid_inputs(
+    att, lab, quiz1, quiz2, exam
+):
     with pytest.raises(ValueError):
         calc.total_score(att, lab, quiz1, quiz2, exam)
 
 
-# Лаб 51 нь спецификацийн дагуу (0-40) хүчингүй. Код одоо 50-ийг хүртэл зөвшөөрч
-# байгаа тул 51 нь код дээр ValueError өгдөг (хүлээгдэж буй зөв зан) ба
-# "lab > 51" гэсэн мутантыг илрүүлнэ. Хилийн 40 нь хүчинтэй хэвээр.
-@pytest.mark.parametrize("lab", [51, 60, 100])
-def test_total_score_lab_just_above_spec_max_raises(lab):
-    with pytest.raises(ValueError):
-        calc.total_score(0, lab, 0, 0, 0)
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam",
+    [
+        (0, 20, 5, 5, 15),
+        (10, 20, 5, 5, 15),
+        (5, 0, 5, 5, 15),
+        (5, 40, 5, 5, 15),
+        (5, 20, 0, 5, 15),
+        (5, 20, 10, 5, 15),
+        (5, 20, 5, 0, 15),
+        (5, 20, 5, 10, 15),
+        (5, 20, 5, 5, 0),
+        (5, 20, 5, 5, 30),
+    ],
+)
+def test_total_score_each_field_boundaries(
+    att, lab, quiz1, quiz2, exam
+):
+    result = calc.total_score(att, lab, quiz1, quiz2, exam)
+
+    assert 0 <= result <= 100
 
 
-def test_total_score_lab_spec_max_is_valid():
-    assert calc.total_score(0, 40, 0, 0, 0) == 40
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam",
+    [
+        (0, 0, 0, 0, 0),
+        (10, 40, 10, 10, 30),
+        (10, 40, 10, 0, 30),
+        (0, 40, 10, 10, 30),
+        (10, 0, 10, 10, 30),
+    ],
+)
+def test_total_score_result_range(
+    att, lab, quiz1, quiz2, exam
+):
+    result = calc.total_score(att, lab, quiz1, quiz2, exam)
+
+    assert 0 <= result <= 100
+
+
+def test_total_score_maximum_is_100():
+    assert calc.total_score(10, 40, 10, 10, 30) == 100
+
+
+def test_total_score_minimum_is_zero():
+    assert calc.total_score(0, 0, 0, 0, 0) == 0

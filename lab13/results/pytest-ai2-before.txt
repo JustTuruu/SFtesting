@@ -3,10 +3,10 @@ platform darwin -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
 rootdir: /Users/justturuu/Documents/Hicheel/namar4/process/lab13
 configfile: pyproject.toml
 plugins: platformdirs-4.14.10, cov-7.1.0, hypothesis-6.170.36
-collected 70 items
+collected 111 items
 
-tests_ai2/test_calc_ai2.py ............................................. [ 64%]
-.................xx......                                                [100%]
+tests_ai2/test_calc_ai2.py ............................................. [ 40%]
+..........................................x.......................       [100%]
 
 ================================ tests coverage ================================
 ______________ coverage: platform darwin, python 3.12.10-final-0 _______________
@@ -17,4 +17,4 @@ calc.py      39      0     30      0   100%
 -----------------------------------------------------
 TOTAL        39      0     30      0   100%
 Coverage JSON written to file results/cov-ai2-before.json
-======================== 68 passed, 2 xfailed in 0.10s =========================
+======================== 110 passed, 1 xfailed in 0.14s ========================

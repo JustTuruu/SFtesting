@@ -1,5 +1,5 @@
-⠏ 107/107  🎉 81 🫥 0  ⏰ 0  🤔 0  🙁 26  🔇 0  🧙 0
-178.10 mutations/second
+⠋ 107/107  🎉 80 🫥 0  ⏰ 0  🤔 0  🙁 27  🔇 0  🧙 0
+146.54 mutations/second
 --- mutmut results (амьд үлдсэн) ---
     calc.x_letter_grade__mutmut_6: survived
     calc.x_gpa__mutmut_2: survived
@@ -14,6 +14,7 @@
     calc.x_total_score__mutmut_7: survived
     calc.x_total_score__mutmut_8: survived
     calc.x_total_score__mutmut_9: survived
+    calc.x_total_score__mutmut_13: survived
     calc.x_total_score__mutmut_14: survived
     calc.x_total_score__mutmut_15: survived
     calc.x_total_score__mutmut_16: survived

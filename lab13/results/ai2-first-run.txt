@@ -1,58 +1,41 @@
-..............................................................FF......   [100%]
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/justturuu/Documents/Hicheel/namar4/process/lab13
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, cov-7.1.0, hypothesis-6.170.36
+collected 111 items
+
+tests_ai2/test_calc_ai2.py ............................................. [ 40%]
+..........................................F.......................       [100%]
+
 =================================== FAILURES ===================================
-_______________ test_total_score_out_of_range_raises[0-41-0-0-0] _______________
+_______________ test_total_score_invalid_inputs[5-40.01-5-5-15] ________________
 
-att = 0, lab = 41, quiz1 = 0, quiz2 = 0, exam = 0
-
-    @pytest.mark.parametrize(
-        "att, lab, quiz1, quiz2, exam",
-        [
-            (-1, 0, 0, 0, 0),
-            (11, 0, 0, 0, 0),
-            (0, -1, 0, 0, 0),
-            (0, 41, 0, 0, 0),    # спец: лаб 0-40
-            (0, 50, 0, 0, 0),
-            (0, 0, -1, 0, 0),
-            (0, 0, 11, 0, 0),
-            (0, 0, 0, -1, 0),    # quiz2 тусдаа шалгах
-            (0, 0, 0, 11, 0),
-            (0, 0, 0, 0, -1),
-            (0, 0, 0, 0, 31),
-        ],
-    )
-    def test_total_score_out_of_range_raises(att, lab, quiz1, quiz2, exam):
->       with pytest.raises(ValueError):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE <class 'ValueError'>
-
-tests_ai2/test_calc_ai2.py:165: Failed
-_______________ test_total_score_out_of_range_raises[0-50-0-0-0] _______________
-
-att = 0, lab = 50, quiz1 = 0, quiz2 = 0, exam = 0
+att = 5, lab = 40.01, quiz1 = 5, quiz2 = 5, exam = 15
 
     @pytest.mark.parametrize(
         "att, lab, quiz1, quiz2, exam",
         [
-            (-1, 0, 0, 0, 0),
-            (11, 0, 0, 0, 0),
-            (0, -1, 0, 0, 0),
-            (0, 41, 0, 0, 0),    # спец: лаб 0-40
-            (0, 50, 0, 0, 0),
-            (0, 0, -1, 0, 0),
-            (0, 0, 11, 0, 0),
-            (0, 0, 0, -1, 0),    # quiz2 тусдаа шалгах
-            (0, 0, 0, 11, 0),
-            (0, 0, 0, 0, -1),
-            (0, 0, 0, 0, 31),
+            (-1, 20, 5, 5, 15),
+            (11, 20, 5, 5, 15),
+            (5, -1, 5, 5, 15),
+            (5, 40.01, 5, 5, 15),
+            (5, 20, -1, 5, 15),
+            (5, 20, 11, 5, 15),
+            (5, 20, 5, -1, 15),
+            (5, 20, 5, 11, 15),
+            (5, 20, 5, 5, -1),
+            (5, 20, 5, 5, 31),
         ],
     )
-    def test_total_score_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+    def test_total_score_invalid_inputs(
+        att, lab, quiz1, quiz2, exam
+    ):
 >       with pytest.raises(ValueError):
              ^^^^^^^^^^^^^^^^^^^^^^^^^
 E       Failed: DID NOT RAISE <class 'ValueError'>
 
-tests_ai2/test_calc_ai2.py:165: Failed
+tests_ai2/test_calc_ai2.py:217: Failed
 =========================== short test summary info ============================
-FAILED tests_ai2/test_calc_ai2.py::test_total_score_out_of_range_raises[0-41-0-0-0]
-FAILED tests_ai2/test_calc_ai2.py::test_total_score_out_of_range_raises[0-50-0-0-0]
-2 failed, 68 passed in 0.31s
+FAILED tests_ai2/test_calc_ai2.py::test_total_score_invalid_inputs[5-40.01-5-5-15]
+======================== 1 failed, 110 passed in 0.14s =========================
