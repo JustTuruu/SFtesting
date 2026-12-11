@@ -6,7 +6,7 @@
 """
 
 import pytest
-from hypothesis import given, settings, strategies as st
+from hypothesis import example, given, settings, strategies as st
 
 import calc
 
@@ -143,9 +143,25 @@ def test_total_score_metamorphic_plus_one(args, field):
 
 
 # 13 [ERR] ТАЛБАР БҮРИЙН алдааны гэрээ: нэг талбар мужаас гадуур -> ValueError
+# Hypothesis-ийн хумисан сөрөг жишээг (results/hypothesis-bug.txt) @example-ээр тогтоов:
+# .hypothesis/ gitignore-д байгаа тул шинэ clone дээр санамсаргүй үүсгэлтээс үл хамааран
+# энэ жишээ ҮРГЭЛЖ эхэлж ажиллана. calc.py-г засахгүй; алдаа засагдвал strict=True -> XPASS -> улаан.
+@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
+                   reason="нуугдсан алдаа: total_score лабыг 0-40 биш 0-50 гэж шалгадаг "
+                          "(total_score(0, 41, 0, 0, 0) ValueError өгөхгүй)")
 @settings(max_examples=500)
 @given(args=one_field_out_of_range())
+@example(args={"att": 0, "lab": 41, "quiz1": 0, "quiz2": 0, "exam": 0})
 def test_total_score_each_field_out_of_range_raises(args):
+    with pytest.raises(ValueError):
+        calc.total_score(**args)
+
+
+# 13b [ERR] ижил гэрээ лабаас бусад 4 талбарт — тест 13 xfail болсон ч
+# ирц, сорил, шалгалтын 8 заагийг ногоон тестээр үргэлжлүүлэн хамгаална.
+@settings(max_examples=500)
+@given(args=one_field_out_of_range(fields=("att", "quiz1", "quiz2", "exam")))
+def test_total_score_non_lab_field_out_of_range_raises(args):
     with pytest.raises(ValueError):
         calc.total_score(**args)
 
