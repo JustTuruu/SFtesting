@@ -74,3 +74,51 @@ def test_8():
 **`xfail(strict=True)`-ийн тухай.** Энэ ажиллуулалтад Pynguin `xfail` тест үүсгээгүй (28 бүгд passed). Pynguin нь хайлтын явцад `ValueError`-аас **өөр** exception гарсан дуудлагыг (жишээ нь `letter_grade(score=float)` — `float` төрөл өөрөө дамжуулагдвал `float < 0` харьцуулалт `TypeError` өгнө) «гэнэтийн exception» гэж үздэг ч зөв эсэхийг мэдэхгүй тул `@pytest.mark.xfail(strict=True)` тавьж «одоо ингэж унадаг» гэж тэмдэглэдэг. Энэ нь алдаа олсон гэсэн үг биш: спецификацид төрлийн шалгалт байхгүй, буруу төрлийн оролтод `TypeError` гарах нь хэвийн. Харин `ValueError`-ыг `pytest.raises(ValueError)` (дээрх `test_22`, `test_8`) гэж энгийн тест болгодог — энэ нь кодонд тодорхой `raise` байгаа тул «хүлээгдсэн» гэж үздэгтэй холбоотой.
 
 **Pynguin нуугдсан алдааг олсон уу? — Үгүй.** Нуугдсан алдаа нь `total_score` лабыг спецификацийн 0–40 биш **0–50** гэж шалгадаг явдал (`if lab < 0 or lab > 50`). Pynguin-ий тестүүдэд лаб 41–50 утгатай дуудалт алга (`lab=435` — 50-аас дээш тул `ValueError` зөв), байсан ч `total_score(0, 45, 0, 0, 0) == 45` гэж одоогийн буруу зан төлөвийг «зөв» болгож түгжих байсан — Pynguin спецификаци уншдаггүй, «буруу» гэж хэлэх oracle-гүй. Хамралт 97% байгаа нь кодын бараг бүх мөр, салаа ажилласныг л хэлнэ; гаралт зөв эсэхийг шалгаагүй тул алдааг олох баталгаа биш.
+
+## Хэсэг B — Hypothesis (шинж чанарт суурилсан)
+
+[`tests_hypothesis/test_properties.py`](tests_hypothesis/test_properties.py) — **14 шинж чанар, 6 өөр төрөл**:
+
+| #   | Тест                                              | Функц        | Төрөл                       |
+| --- | ------------------------------------------------- | ------------ | --------------------------- |
+| 1   | `test_letter_grade_in_valid_set`                  | letter_grade | гаралтын олонлог            |
+| 2   | `test_letter_grade_out_of_range_raises`           | letter_grade | алдааны гэрээ               |
+| 3   | `test_letter_grade_monotonic`                     | letter_grade | монотон                     |
+| 4   | `test_gpa_in_range`                               | gpa          | муж / инвариант             |
+| 5   | `test_gpa_metamorphic_reverse_and_duplicate`      | gpa          | метаморф                    |
+| 6   | `test_gpa_empty_raises`                           | gpa          | алдааны гэрээ               |
+| 7   | `test_scholarship_in_valid_set`                   | scholarship  | гаралтын олонлог            |
+| 8   | `test_scholarship_monotonic`                      | scholarship  | монотон                     |
+| 9   | `test_scholarship_invalid_gpa_raises`             | scholarship  | алдааны гэрээ               |
+| 10  | `test_scholarship_negative_credits_raises`        | scholarship  | алдааны гэрээ               |
+| 11  | `test_total_score_valid_is_sum_within_0_100`      | total_score  | oracle (нийлбэр) + инвариант |
+| 12  | `test_total_score_metamorphic_plus_one`           | total_score  | метаморф                    |
+| 13  | `test_total_score_each_field_out_of_range_raises` | total_score  | алдааны гэрээ, талбар бүрд  |
+| 14  | `test_total_score_never_exceeds_100`              | total_score  | муж / инвариант             |
+
+**Талбар бүрийн алдааны гэрээ (тест 13).** `one_field_out_of_range()` стратеги эхлээд таван талбарыг бүгдийг спецификацийн мужид үүсгэнэ, дараа нь **нэг** талбарыг сонгож мужаас гадуурх утгаар солино: доод талд `−(хязгаар+20) … −1`, дээд талд `хязгаар+1 … хязгаар+20` (лабын хувьд 41…60). Ингэснээр «бусад нь хүчинтэй» нөхцөл үргэлж хангагдаж, 5 талбар × 2 тал = 10 зааг тус бүр жишээ бүрт ~1/10 магадлалтай шалгагдана. Тест 14 бол харьцуулалтад зориулж үлдээсэн «зөвхөн 0–100» гэсэн сул шинж.
+
+```bash
+pytest tests_hypothesis 2>&1 | tee results/hypothesis-bug.txt
+```
+
+[`results/hypothesis-bug.txt`](results/hypothesis-bug.txt): **1 failed, 13 passed** — сөрөг жишээ:
+
+```
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_each_field_out_of_range_raises(
+E           # The test always failed when commented parts were varied together.
+E           args={
+E               'att': 0,  # or any other generated value
+E               'lab': 41,  # or any other generated value
+E               'quiz1': 0,  # or any other generated value
+E               'quiz2': 0,  # or any other generated value
+E               'exam': 0,  # or any other generated value
+E           },
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               .../lab13/calc.py:66
+```
+
+Hypothesis олсон жишээг **хамгийн жижиг** болгож хумисан (shrinking): бусад бүх оноо 0, лаб нь спецификацийн дээд хязгаараас (40) яг нэгээр илүү **41**. Спецификацид «лаб 0-40, гадуур бол ValueError» гэсэн боловч `total_score(0, 41, 0, 0, 0)` алдаа шидэлгүй 41 буцаадаг — код `lab > 40` биш `lab > 50` гэж шалгадаг (`calc.py:59`). Үүний дагуу `total_score(10, 50, 10, 10, 30) = 110` болж «буцаах утга ҮРГЭЛЖ 0-100» гэсэн заалтыг ч зөрчдөг. «Explanation» хэсэг алдаатай жишээнүүд л `calc.py:66` (`return ...` мөр) хүрдгийг заасан — хүчингүй лаб шалгалтыг давж гарсан. Сонирхолтой нь тест 14 (зөвхөн 0–100) мөн ижил алдаанаас болж зөрчигдөх ёстой ч ногоон гарсан: нийлбэр 100-г давахын тулд лаб 41–50 **ба** бусад дөрвөн оноо дээд хязгаартаа ойр байх ёстой — ийм хослол санамсаргүй үүсгэлтэд бараг гардаггүй. Шинж ногоон байгаа нь алдаагүйн баталгаа биш.

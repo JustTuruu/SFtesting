@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/justturuu/Documents/Hicheel/namar4/process/lab13
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, cov-7.1.0, hypothesis-6.170.36
+collected 14 items
+
+tests_hypothesis/test_properties.py ............F.                       [100%]
+
+=================================== FAILURES ===================================
+_______________ test_total_score_each_field_out_of_range_raises ________________
+
+    @settings(max_examples=500)
+>   @given(args=one_field_out_of_range())
+                   ^^^
+
+tests_hypothesis/test_properties.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = {'att': 0, 'exam': 0, 'lab': 41, 'quiz1': 0, ...}
+
+    @settings(max_examples=500)
+    @given(args=one_field_out_of_range())
+    def test_total_score_each_field_out_of_range_raises(args):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_each_field_out_of_range_raises(
+E           # The test always failed when commented parts were varied together.
+E           args={
+E               'att': 0,  # or any other generated value
+E               'lab': 41,  # or any other generated value
+E               'quiz1': 0,  # or any other generated value
+E               'quiz2': 0,  # or any other generated value
+E               'exam': 0,  # or any other generated value
+E           },
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /Users/justturuu/Documents/Hicheel/namar4/process/lab13/calc.py:66
+
+tests_hypothesis/test_properties.py:149: Failed
+================================== Hypothesis ==================================
+`git apply .hypothesis/patches/2026-12-11--f6d6ef14.patch` to add failing test cases to your code.
+=========================== short test summary info ============================
+FAILED tests_hypothesis/test_properties.py::test_total_score_each_field_out_of_range_raises
+========================= 1 failed, 13 passed in 0.76s =========================
