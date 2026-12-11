@@ -147,3 +147,42 @@ python covpct.py results/cov-hypothesis.json
 ```
 results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
 ```
+
+## Хэсэг C — LLM: хоёр AI-гийн уралдаан
+
+|            | AI 1                                                      | AI 2                             |
+| ---------- | --------------------------------------------------------- | -------------------------------- |
+| Загвар     | Claude Sonnet 5.5                                         | Claude Haiku 5.5                 |
+| Огноо      | 2026-12-10                                                | 2026-12-10                       |
+| Prompt     | [`prompts/ai1.md`](prompts/ai1.md) — жишээ prompt + «хүлээгдэх утгыг спецификациас ав» | [`prompts/ai2.md`](prompts/ai2.md) — зөвхөн жишээ prompt |
+| Өгсөн зүйл | зөвхөн `calc.py`                                          | зөвхөн `calc.py`                 |
+
+Хоёр AI тестийг ажиллуулалгүй бичсэн; ажиллуулж, хэмжиж, ангилсан нь би. Хоёулаа Anthropic-ийн Claude гэр бүлийн **өөр** загвар (том ба жижиг) — өөр компанийн туслах биш гэдгийг тэмдэглэе.
+
+### Эхний ажиллуулалт ба засварын бүртгэл
+
+|      | Тест | Анхны үр дүн                                                  |
+| ---- | ---- | ------------------------------------------------------------- |
+| AI 1 | 90   | **3 failed, 87 passed** ([`results/ai1-first-run.txt`](results/ai1-first-run.txt)) |
+| AI 2 | 70   | **2 failed, 68 passed** ([`results/ai2-first-run.txt`](results/ai2-first-run.txt)) |
+
+Улаан тест бүрийг `calc.py`-ийн толгойн спецификацитай тулгасан:
+
+| Тест                                                    | Алдааны мөр                                   | Аль нь буруу               | Юу хийсэн                                    |
+| ------------------------------------------------------- | --------------------------------------------- | -------------------------- | -------------------------------------------- |
+| AI 1 `test_total_score_out_of_range_raises[args4]` `(0, 40.01, 0, 0, 0)` | `Failed: DID NOT RAISE <class 'ValueError'>` | **код** (спец: лаб 0–40)   | устгаагүй — `pytest.param(..., marks=LAB_BUG)` = `xfail(strict=True)` |
+| AI 1 `test_total_score_out_of_range_raises[args5]` `(0, 41, 0, 0, 0)`    | `Failed: DID NOT RAISE <class 'ValueError'>` | **код**                    | `xfail(strict=True)`                         |
+| AI 1 `test_total_score_out_of_range_raises[args6]` `(0, 50, 0, 0, 0)`    | `Failed: DID NOT RAISE <class 'ValueError'>` | **код**                    | `xfail(strict=True)`                         |
+| AI 2 `test_total_score_out_of_range_raises[0-41-0-0-0]`                  | `Failed: DID NOT RAISE <class 'ValueError'>` | **код**                    | `xfail(strict=True)`                         |
+| AI 2 `test_total_score_out_of_range_raises[0-50-0-0-0]`                  | `Failed: DID NOT RAISE <class 'ValueError'>` | **код**                    | `xfail(strict=True)`                         |
+
+Улаан болсон 5 тест бүгд **AI алдаа олсон** ангилалд орсон: спецификацийн дагуу лаб > 40 үед `ValueError` хүлээсэн нь зөв, код нь `lab > 50` гэж шалгадаг. Тиймээс устгалгүй xfail болгож (`tests_ai1/test_calc_ai1.py:139-141`, `tests_ai2/test_calc_ai2.py:158-159`) өөр засвар, хасалт хийгээгүй. **Hallucination** (байхгүй функц, спекийг зөрчсөн хүлээгдэх утга, буруу import) спецификацитай хоёр багцад олдсонгүй. Анзаарсан сул тал: AI 1-ийн `test_total_score_always_within_0_100` зөвхөн хүчинтэй оролт өгдөг тул «≤ 100»-г хэзээ ч зөрчихгүй — юу ч барьдаггүй илүүц тест (Хэсэг B-ийн тест 14-тэй ижил сул тал). Hallucination-ы бодит жишээ спецификацигүй туршилтад гарсан (доор).
+
+Xfail тавьсны дараах хамралт (давталтын өмнө):
+
+```
+results/cov-ai1-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%   (87 passed, 3 xfailed)
+results/cov-ai2-before.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%   (68 passed, 2 xfailed)
+```
+
+([`results/pytest-ai1-before.txt`](results/pytest-ai1-before.txt), [`results/pytest-ai2-before.txt`](results/pytest-ai2-before.txt))
