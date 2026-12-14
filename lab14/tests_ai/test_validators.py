@@ -100,3 +100,16 @@ def test_password_8plus_only_letters_or_only_digits_is_medium(pw):
 ])
 def test_password_8plus_with_digit_and_letter_is_strong(pw):
     assert password_strength(pw) == "strong"
+
+
+# ---------- Оюутны нэмсэн: спецификаци тодорхойгүй тохиолдлууд (README-ийн шийдвэрийн хүснэгт) ----------
+@pytest.mark.parametrize("email", ["A@TEST.COM", "user@Test.Com"])
+def test_email_test_com_domain_is_rejected_case_insensitively(email):
+    # Домэйн нэр том/жижиг үсэг ялгадаггүй (RFC 4343) тул TEST.COM = test.com
+    assert is_valid_email(email) is False
+
+
+def test_email_dot_right_after_at_satisfies_spec_rule_2():
+    # Дүрэм 2 нь зөвхөн '@'-ийн дараа '.' байхыг шаарддаг — "a@.com" үүнийг хангана.
+    # Домэйн '.'-ээр эхэлж болох эсэхийг спецификаци хэлээгүй тул шинэ дүрэм зохиохгүй.
+    assert is_valid_email("a@.com") is True
