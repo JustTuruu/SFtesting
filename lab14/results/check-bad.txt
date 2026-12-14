@@ -1,0 +1,16 @@
+users-bad.csv: 19 мөр
+  Мөрийн тоо: 19 — хүлээгдэж буй 20
+  Мөр 3: age=200 — мужаас гадуур
+  Мөр 4: email='lukas.berger.example.net' — формат буруу
+  Мөр 5: country хоосон
+  Мөр 6: age=0 — мужаас гадуур
+  Мөр 8: email='carlos@@example.com' — формат буруу
+  Мөр 9: name хоосон
+  Мөр 10: age='abc' — бүхэл тоо биш
+  Мөр 11: email='minjun.park@example' — формат буруу
+  Мөр 13: role хоосон
+  Мөр 14: age=-5 — мужаас гадуур
+  Мөр 16: age=120 — мужаас гадуур
+  Мөр 2, 7: bat.erdene@example.com давхардсан
+  Мөр 12, 15: anders.lindqvist@example.org давхардсан
+Нийт асуудал: 14
