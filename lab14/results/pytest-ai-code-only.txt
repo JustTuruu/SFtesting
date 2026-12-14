@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/justturuu/Documents/Hicheel/namar4/process/lab14/venv/bin/python3.13
+cachedir: .pytest_cache
+rootdir: /Users/justturuu/Documents/Hicheel/namar4/process/lab14
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_true_for_address_with_at_sign_and_allowed_domain[user@example.com] PASSED [  3%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_true_for_address_with_at_sign_and_allowed_domain[a@b] PASSED [  7%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_true_for_address_with_at_sign_and_allowed_domain[user@test.org] PASSED [ 10%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_true_for_address_with_at_sign_and_allowed_domain[user@mail.test.com] PASSED [ 14%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_false_when_at_sign_is_missing[userexample.com] PASSED [ 17%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_false_when_at_sign_is_missing[] PASSED [ 21%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_false_when_at_sign_is_missing[plainstring] PASSED [ 25%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_false_for_blocked_test_com_domain[user@test.com] PASSED [ 28%]
+tests_ai_code_only/test_validators_code_only.py::test_is_valid_email_returns_false_for_blocked_test_com_domain[@test.com] PASSED [ 32%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_weak_when_shorter_than_8_characters[] PASSED [ 35%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_weak_when_shorter_than_8_characters[a] PASSED [ 39%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_weak_when_shorter_than_8_characters[abc1234] PASSED [ 42%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_weak_when_shorter_than_8_characters[1234567] PASSED [ 46%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_weak_when_shorter_than_8_characters[Abc123!] PASSED [ 50%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_weak_when_shorter_than_8_characters[!@#$%^&] PASSED [ 53%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_medium_when_8_chars_without_both_letters_and_digits[abcdefgh] PASSED [ 57%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_medium_when_8_chars_without_both_letters_and_digits[12345678] PASSED [ 60%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_medium_when_8_chars_without_both_letters_and_digits[ABCDEFGH] PASSED [ 64%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_medium_when_8_chars_without_both_letters_and_digits[!!!!!!!!] PASSED [ 67%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_strong_when_8_plus_chars_with_letter_and_digit[abcdefg1] PASSED [ 71%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_strong_when_8_plus_chars_with_letter_and_digit[1abcdefg] PASSED [ 75%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_strong_when_8_plus_chars_with_letter_and_digit[Passw0rd] PASSED [ 78%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_is_strong_when_8_plus_chars_with_letter_and_digit[a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1] PASSED [ 82%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_boundary_7_chars_with_letter_and_digit_is_still_weak PASSED [ 85%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_boundary_8_chars_with_letter_and_digit_is_not_weak PASSED [ 89%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_returns_only_one_of_the_three_known_labels[] PASSED [ 92%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_returns_only_one_of_the_three_known_labels[abcdefgh] PASSED [ 96%]
+tests_ai_code_only/test_validators_code_only.py::test_password_strength_returns_only_one_of_the_three_known_labels[abcdefg1] PASSED [100%]
+
+============================== 28 passed in 0.02s ==============================
