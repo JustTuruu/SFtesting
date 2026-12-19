@@ -3,8 +3,9 @@ name: ci
 permissions:
   contents: read
 
-# Лаб 15: main хамгаалагдсан тул «build» status check бүх PR дээр ажиллах ёстой
-# (paths шүүлтүүргүй — эс бөгөөс lab15-д хамааралгүй PR хүлээгдсэн чигтээ гацна).
+# Лаб 15, 16: main хамгаалагдсан тул «build» status check бүх PR дээр ажиллах ёстой
+# (paths шүүлтүүргүй — эс бөгөөс хамааралгүй PR хүлээгдсэн чигтээ гацна).
+# Нэг «build» job хоёр лабын Maven төслийг дараалан шалгана.
 on:
   push:
     branches: [ main ]
@@ -13,9 +14,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: lab15
     steps:
       - uses: actions/checkout@v7
 
@@ -24,11 +22,18 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: lab15/pom.xml
+          cache-dependency-path: |
+            lab15/pom.xml
+            lab16/pom.xml
 
       # Нэг команд = гурван хаалга:
       # validate  -> Checkstyle (кодын хэв маяг)
       # test      -> Surefire   (нэгжийн тестүүд)
       # verify    -> JaCoCo     (шугамын хамралт >= 80%)
-      - name: Build, style check, test, coverage
+      - name: "Lab15: build, style check, test, coverage"
+        working-directory: lab15
+        run: mvn -B verify
+
+      - name: "Lab16: build, style check, test, coverage"
+        working-directory: lab16
         run: mvn -B verify
