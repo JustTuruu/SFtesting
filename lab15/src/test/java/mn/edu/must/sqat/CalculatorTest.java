@@ -53,15 +53,33 @@ class CalculatorTest {
     }
 
     @Test
+    @DisplayName("multiply: int-ийн хязгаар давбал ArithmeticException")
+    void multiplyOverflowThrows() {
+        assertThrows(ArithmeticException.class, () -> calc.multiply(Integer.MAX_VALUE, 2));
+    }
+
+    @Test
     @DisplayName("divide: энгийн хуваалт")
     void divideBasic() {
         assertEquals(5, calc.divide(10, 2));
     }
 
     @Test
+    @DisplayName("divide: эерэг тоог таслах (0 руу)")
+    void dividePositiveTruncatesTowardZero() {
+        assertEquals(3, calc.divide(7, 2));
+    }
+
+    @Test
     @DisplayName("divide: сөрөг тоог таслах (0 руу)")
-    void divideTruncatesTowardZero() {
+    void divideNegativeTruncatesTowardZero() {
         assertEquals(-3, calc.divide(-7, 2));
+    }
+
+    @Test
+    @DisplayName("divide: MIN_VALUE / -1 нь int-д багтахгүй")
+    void divideMinValueByMinusOneThrows() {
+        assertThrows(ArithmeticException.class, () -> calc.divide(Integer.MIN_VALUE, -1));
     }
 
     @Test
