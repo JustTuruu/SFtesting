@@ -134,4 +134,31 @@ class TicketPricingTest {
     void finalPriceInvalidAgeThrows(int age) {
         assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(age, true, 10));
     }
+
+    // ---------------------------------------------------------------
+    // PR #2: спецификациас гаргасан шинж чанарууд (property) — бүх хүчинтэй
+    // насыг (0–120) × weekend × groupSize (1–12) бүрэн давтаж шалгана.
+    // ---------------------------------------------------------------
+
+    @Test
+    @DisplayName("finalPrice: спецификацийн шинж чанарууд бүх хүчинтэй оролтод биелнэ")
+    void finalPriceInvariantsForAllValidInputs() {
+        for (int age = 0; age <= 120; age++) {
+            int base = tp.basePrice(age);
+            for (int groupSize = 1; groupSize <= 12; groupSize++) {
+                int weekday = tp.finalPrice(age, false, groupSize);
+                int weekend = tp.finalPrice(age, true, groupSize);
+                int surcharged = base * 120 / 100;
+                int expectedWeekday = groupSize >= 10 ? base * 85 / 100 : base;
+                int expectedWeekend = groupSize >= 10 ? surcharged * 85 / 100 : surcharged;
+                String ctx = "age=" + age + ", groupSize=" + groupSize;
+                assertEquals(expectedWeekday, weekday, ctx);
+                assertEquals(expectedWeekend, weekend, ctx);
+                assertTrue(weekday >= 0, "үнэ хэзээ ч сөрөг биш: " + ctx);
+                assertTrue(weekend >= weekday, "амралтын өдөр хямд биш: " + ctx);
+                assertTrue(tp.finalPrice(age, true, 10) <= tp.finalPrice(age, true, 1),
+                        "бүлгийн үнэ ганцаарчилсанаас их биш: " + ctx);
+            }
+        }
+    }
 }

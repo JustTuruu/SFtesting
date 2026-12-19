@@ -103,6 +103,8 @@
           <targetClasses><param>mn.edu.must.sqat.*</param></targetClasses>
           <targetTests><param>mn.edu.must.sqat.*</param></targetTests>
           <mutators><value>STRONGER</value></mutators>
+          <!-- PR #2: хүрсэн түвшнийг регрессээс хамгаалах хаалга (score < 95% бол BUILD FAILURE) -->
+          <mutationThreshold>95</mutationThreshold>
         </configuration>
       </plugin>
     </plugins>
